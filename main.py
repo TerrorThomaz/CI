@@ -1,102 +1,180 @@
-from random import choice 
+#imports
+import random
+from itertools import combinations
 
+#preprocessing the data in the file
 
-#Import the puzzels
+#reading in the file containing a sudoku puzzle of 81 numbers on each line
 with open ("Sudoku-puzzels.txt", "r") as file:
     data = file.read()
-    data = data.splitlines()
-
-# splice data into strings of numbers
-# splice into matrices of 9x9 and seperate 3x3 chunks
-
-# sum column and row and check if they equal 45 - difference is error
-# sum 3x3 chunks and check if they equal 45 - difference is error
-
-# keep track of each row/column their errors and their positions
-
-# pick 1 3x3
-# keep track of fixed numbers and their positions
-#fill in the empty spaces with numbers 1-9
-# make swaps 
-#move to next 3x3 and repeat until all 3x3 are filled
-# if plattau is reached, random walk
+    sudoku_puzzles = data.splitlines() #produces a list with each element being a sudoku puzzle we want to solve
 
 
-def make_matrix(puzzle):
-    matrix = [int(value) for value in puzzle.split()]
-    if len(matrix) != 81:
-        raise ValueError("Puzzle should contain 81 numbers.")
+#function for turning sudoku puzzle into a 9x9 matrix
+def make_9x9_matrix(sudoku_puzzle):
+    #removing anything other than numbers e.g. spaces
+    numbers = [int(x) for x in sudoku_puzzle.split()]
     
-    return [matrix[i:i + 9] for i in range(0, 81, 9)]
+    #our 9x9 matrix will be a list of 9 lists who each contain 9 elements
+    matrix = [] #initializing list
+    
+    for i in range(0, 81, 9): #looping over 9 numbers at a time
+        matrix.append(numbers[i:i+9]) #adding a slice of 9 elements of the list to the matrix (slice of a list = a list)
+    
+    return matrix
 
-#iterate through the data and create a list of sudoku matrices
-sudokus = []
-for puzzles in data:
-    sudokus.append(make_matrix(puzzles))
+#we want to keep track of the fixed numbers i.e. the ones that aren't zero in a list
+def finding_fixed_numbers(matrix):
+    fixed_numbers = []
 
-print(sudokus)
+    #iterate over rows
+    for i in range(0, 9, 1):
+        #iterate over columns
+        for j in range(0, 9, 1):
+            if matrix[i][j] != 0:
+                fixed_numbers.append((i,j)) #add index as tuple to our list
 
+    return fixed_numbers
 
-# def evaluate()
-#if error
-#   update()
+#initialising the start state
+def initialize_start_state(matrix, fixed_numbers):
+    #we want to iterate over the 9x9 matrix in blocks of 3x3
+    for block_row in range(0, 9, 3):
+        for block_column in range(0, 9, 3):
+
+            missing_numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9] # numbers we have not yet filled in 
+
+            #now we iterate over the 3x3 block
+            for i in range(block_row, block_row + 3):
+                for j in range(block_column, block_column + 3):
+                    if (i,j) in fixed_numbers: #if we are dealing with a fixed number
+                        missing_numbers.remove(matrix[i][j]) #remove from numbers we need to fill in in this block
+            
+            #shuffle all the remaining numbers in missing_numbers
+            random.shuffle(missing_numbers)
+
+            #filling in the empty places
+            for i in range(block_row, block_row + 3):
+                for j in range(block_column, block_column + 3):
+                    if (i,j) not in fixed_numbers:
+                        random_index = random.randrange(0, len(missing_numbers), 1) #index of number we are choosing from missing numbers
+
+                        matrix[i][j] = missing_numbers[random_index]
+                        missing_numbers.remove(missing_numbers[random_index]) 
+    
+    return matrix
+
+#search operator that swaps two numbers within a 3x3 matrix
+#assumption: numbers to be swapped are not fixed
+#input = tuple of row and column index
+def search_operator(matrix, index_1, index_2):
+    #saving which numbers we want to swap
+    number_1 = matrix[index_1[0]][index_1[1]]
+    number_2 = matrix[index_2[0]][index_2[1]]
+
+    #swapping numbers
+    matrix[index_1[0]][index_1[1]] = number_2
+    matrix[index_2[0]][index_2[1]] = number_1
+
+#now we want to evaluate the score of a swap
+#score = 9 - number of different numbers
+
+#first we look at the cost of an individual row or column
+def score_of_line(line):
+    different_numbers = len(set(line)) #works because set throws away double numbers
+    score = 9 - different_numbers
+
+    return score
+
+#calculate total cost of matrix with the new swap
+#nog te doen: herberekenen!
 def evaluate(matrix):
-    error =0
-    for i in range (9):
-        row_sum = sum(matrix[i])
-        col_sum = sum(matrix[j][i] for j in range(9))
-        if row_sum != 45:
-            error += abs(row_sum - 45)
-        if col_sum != 45:
-            error += abs(col_sum - 45)
-    return error
-print("Error:", evaluate(sudokus[0]))
+    total_score = 0
+    
+    #all rows
+    for i in range(9):
+        total_score += score_of_line(matrix[i])
+
+    #all columns
+    for j in range(9):
+        column = [row[j] for row in matrix]
+        total_score += score_of_line(column)
+
+    return total_score
+
+#implementing the algorhitm
+#we will start off by creating some helper functions:
+
+#function that returns a list of all the indexes of non-fixated places of this block
+def non_fixed_cells(block_row, block_column, fixed_numbers):
+    cells = []
+    
+    for i in range(block_row, block_row + 3, 1):
+        for j in range(block_column, block_column + 3, 1):
+            if (i,j) not in fixed_numbers:
+                cells.append((i,j))
+
+    return cells
+
+#function that iterates through all possible swaps and returns the best one
+def finding_best_swap_in_block(matrix, block_row, block_column, fixed_numbers):
+    non_fixed_cells_list = non_fixed_cells(block_row, block_column, fixed_numbers)
+
+    #tracking best swap and its score
+    best_swap = None
+    best_score = 10000 
+
+    possible_combinations = list(combinations(non_fixed_cells_list,2)) #get all combinations from length 2 excluding with itself or double combinations
+
+    for cell_1, cell_2 in possible_combinations:
+        search_operator(matrix, cell_1, cell_2) #executing the swap
+        score = evaluate(matrix)
+        search_operator(matrix, cell_1, cell_2) #swapping back
+
+        if score <= best_score:
+            best_swap = (cell_1, cell_2)
+            best_score = score
+
+    return best_swap, best_score
+
+#function that keeps track of blocks that contain at least two non-fixed numbers
+def finding_possible_blocks(fixed_numbers):
+    possible_blocks = [] #list of (block_row, block_column)
+
+    #check whether a pair contains at least two non-fixed numbers
+    for i in [0, 3, 6]:
+        for j in [0, 3, 6]:
+            if len(non_fixed_cells(i, j, fixed_numbers)) >= 2:
+                possible_blocks.append((i,j))
+
+    return possible_blocks
+
+#function that executes the hill climbing step
+def hill_climbing_step(matrix, fixed_numbers, possible_blocks, current_score):
+    #step 1: choose a random block
+    block_row, block_column = random.choice(possible_blocks)
+
+    #step 2: finding best swap
+    best_swap, best_score = finding_best_swap_in_block(matrix, block_row, block_column, fixed_numbers)
+
+    #step 3: compare best score to current score
+    if best_score <= current_score:
+        search_operator(matrix, best_swap[0], best_swap[1])
+        return best_score
+    return current_score
 
 
-# def update()
-#  evaluate()
+#testing
+matrix = make_9x9_matrix(sudoku_puzzles[0])
+fixed_numbers = finding_fixed_numbers(matrix)      # vóór het invullen
+possible_blocks = finding_possible_blocks(fixed_numbers)
 
-def update(chunk):
-    # loop through the chunk and make swaps to reduce error
-    # if error is reduced, keep the swap
-    # if error is not reduced, revert the swap
-    for i in range(len(chunk)):
-        for j in range(i + 1, len(chunk)):
-            chunk[i], chunk[j] = chunk[j], chunk[i]  
-            if evaluate(chunk) < evaluate(chunk):
-                continue
-            else:
-                chunk[i], chunk[j] = chunk[j], chunk[i]  # revert the swap
-        if chunk[i].count(0) > 0:  # If there are still empty spaces
-            for i in range(len(chunk)):
-                if chunk[i] == 0:
-                    new_value = choice([num for num in range(1, 10) if num not in chunk])
-                    chunk[i] = new_value
+initialize_start_state(matrix, fixed_numbers)
+score = evaluate(matrix)
+print("startscore:", score)
 
+for step in range(500):
+    score = hill_climbing_step(matrix, fixed_numbers, possible_blocks, score)
 
-
-
-def chunking(matrix):
-    chunks = []
-    for i in range(0, 9, 3):
-        for j in range(0, 9, 3):
-            chunk = [matrix[x][y] for x in range(i, i + 3) for y in range(j, j + 3)]
-            chunks.append(chunk)
-    return chunks
-
-# loop here
-
-#def fill
-# for i in chunk
-# if i == 0 
-# random number between 1-9
-# if number is in chunk 
-# random number
-
-
-#def simmulated annealing
-# while loop
-
-# while True:
-# for chunk
-# evaluate(chunk)
+print("score na 500 stappen:", score)
+print("controle:", evaluate(matrix))   # moet gelijk zijn aan score
