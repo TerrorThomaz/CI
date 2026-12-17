@@ -17,7 +17,7 @@ max_iter = 2000
 #hoeveel runs om een gemiddelde uit te halen
 runs = 10
 
-#Dit is de functie waarmee we 1 sudoku op laten op basis van het andere bestand
+#Dit is de functie waarmee we 1 sudoku laten oplossen op basis van het andere bestand
 def een_run (puzzel_id, S, patience, seed):
     #wel zorgen dat elke run een traceerbare seed heeft
     random.seed(seed)
@@ -35,4 +35,5 @@ def een_run (puzzel_id, S, patience, seed):
 
     tijd = eind-start 
 
-    return {"puzzel": puzzel_id, "S": S, "patience": patience, "seed": seed, } 
+    return {"puzzel": puzzel_id, "S": S, "patience": patience, "seed": seed, "opgelost": beste_score == 0, "best_score": beste_score, "tijd_ms": tijd, "evaluaties": } 
+ 
