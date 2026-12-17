@@ -154,7 +154,6 @@ def initialize_start_state(matrix, fixed_numbers):
                         random_index = random.randrange(0, len(missing_numbers), 1) #index of number we are choosing from missing numbers
                         matrix[i][j] = missing_numbers[random_index]
                         missing_numbers.remove(missing_numbers[random_index])
-    return matrix
 
 #search operator that swaps two numbers within a 3x3 matrix
 #assumption: numbers to be swapped are not fixed
@@ -172,21 +171,13 @@ def search_operator(matrix, index_1, index_2):
 def score_of_line(line):
     return 9 - len(set(line)) #works because set throws away double numbers
 
-#score of only the given rows and columns
-def score_of_lines(matrix, rows, columns):
-    total = 0
-    #chosen rows
-    for i in rows:
-        total += score_of_line(matrix[i])
-    #chosen columns
-    for j in columns:
-        column = [row[j] for row in matrix]
-        total += score_of_line(column)
-    return total
-
 #calculate total cost of the whole matrix (all rows and all columns)
 def evaluate(matrix):
-    return score_of_lines(matrix, range(9), range(9))
+    total_score = 0
+    for i in range(9):
+        total_score += score_of_line(matrix[i]) #row
+        total_score += score_of_line([row[i] for row in matrix]) #column
+    return total_score
 
 #function that returns a list of all the indexes of non-fixated places of this block
 def non_fixed_cells(block_row, block_column, fixed_numbers):
@@ -301,7 +292,7 @@ def random_swap(matrix, row_cnt, col_cnt, fixed_numbers, possible_blocks):
     apply_swap(matrix, row_cnt, col_cnt, cell_1, cell_2)
 
 #function that executes iterated local search algorithm
-def iterated_local_search(matrix, fixed_numbers, possible_blocks, S, max_iter, patience = 20):
+def iterated_local_search(matrix, fixed_numbers, possible_blocks, S, max_iter, patience):
     row_cnt, col_cnt = build_cnt(matrix) #counts are kept up to date by apply_swap
     current_score = evaluate(matrix)
     best_score = current_score #best solution found over all iterations
