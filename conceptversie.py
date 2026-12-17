@@ -3,8 +3,7 @@ from itertools import combinations
 import copy
 import time
 import sys
-
-
+from bayes_opt import BayesianOptimization
 
 #a header line (e.g. 'Grid 01') names the puzzle that follows
 def is_header_line(line):
@@ -327,7 +326,6 @@ def iterated_local_search(matrix, fixed_numbers, possible_blocks, S, max_iter, p
 #time based optimiser: searches the S and patience that give the lowest average solving time
 #usage: python conceptversie.py optimize [file_name]
 def optimize(file_name, max_iter=2000, repeats=5):
-    from bayes_opt import BayesianOptimization #only needed here, so main() works without it
     puzzles = read_puzzles(file_name)
 
     #bayesian optimization maximizes, so we return minus the average time
