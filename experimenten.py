@@ -113,11 +113,15 @@ if __name__ == "__main__":
     #maak alle png's voor het verslag
     #effect van S per puzzel (patience vast op 25)
     patience_25_rijen = [rij for rij in rijen if rij["patience"] == 25]
+    
     plot(patience_25_rijen, "S", "puzzel", "opgelost", percentage, "percentage opgelost", "percentage_opgelost_per_S.png")
     plot(patience_25_rijen, "S", "puzzel", "tijd_ms", median, "mediane tijd tot een uitslag (ms)", "tijd_per_S.png")
-    plot(patience_25_rijen, "S", "puzzel", "evaluaties", median, "percentage opgelost", "evaluaties_per_S.png")
+    plot(patience_25_rijen, "S", "puzzel", "evaluaties", median, "evaluaties", "evaluaties_per_S.png")
+    plot(patience_25_rijen, "S", "puzzel", "random_walks", median, "mediaan aantal random walks", "random_walks_per_S.png")
 
     #effect van patience (alle runs)
+    
     plot(rijen, "S", "patience", "opgelost", percentage, "percentage opgelost", "percentage_opgelost_per_S_en_patience.png")
     plot(rijen, "S", "patience", "tijd_ms", median, "mediane tijd tot een uitslag (ms)", "tijd_per_S_en_patience.png")
-    plot(rijen, "S", "patience", "evaluaties", median, "percentage opgelost", "evaluaties_per_S_en_patience.png")
+    plot(rijen, "S", "patience", "evaluaties", median, "evaluaties", "evaluaties_per_S_en_patience.png")
+    plot(rijen, "S", "patience", "random_walks", median, "mediaan aantal random walks", "random_walks_per_S_en_patience.png")
