@@ -1,6 +1,6 @@
 import sys
 from bayes_opt import BayesianOptimization
-from conceptversie import read_puzzles, solve_puzzle
+from main import read_puzzles, solve_puzzle
 
 
 #time based optimiser: searches the S and patience that give the lowest average solving time

@@ -1,7 +1,9 @@
 .venv/
 .ctx/
 graft/
-# graft's local graph cache — regenerable, not committed (run `graft build`).
-/graft/
-.ctx/
+.claude/
+.vs/
+__pycache__/
+*.pyc
+*.cnt
 .ignore
