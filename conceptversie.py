@@ -264,9 +264,17 @@ def line_delta(count, out, inn):
     
     return delta
 
+#counters to be used for the experiment
+evaluated_swaps = 0
+hill_climbing_steps = 0
+random_walks = 0
 
 #change in total score if cell_1 and cell_2 are swapped, only looks at the affected rows and columns
 def swap_delta(matrix, row_count, column_count, cell_1, cell_2):
+    #count how many times this function is called
+    global evaluated_swaps 
+    evaluated_swaps += 1
+
     delta = 0
     i1, j1 = cell_1
     i2, j2 = cell_2
@@ -368,6 +376,8 @@ def random_swap(matrix, row_count, column_count, fixed_numbers, possible_blocks)
 
 #function that executes iterated local search algorithm
 def iterated_local_search(matrix, fixed_numbers, possible_blocks, S, max_iter, patience):
+    global hill_climbing_steps, random_walks
+
     row_count, column_count = build_count(matrix) #counts are kept up to date by apply_swap
     current_score = evaluate(matrix)
     best_score = current_score
@@ -379,6 +389,9 @@ def iterated_local_search(matrix, fixed_numbers, possible_blocks, S, max_iter, p
 
         while steps_without_improvement < patience and current_score > 0:
             new_score = hill_climbing_step(matrix, row_count, column_count, fixed_numbers, possible_blocks, current_score)
+
+            #count how many times we take
+            hill_climbing_steps += 1
 
             if new_score < current_score:
                 steps_without_improvement = 0 #we want to count how many steps are without improvement in a row, so if we find improvement it resets to 0
@@ -397,7 +410,9 @@ def iterated_local_search(matrix, fixed_numbers, possible_blocks, S, max_iter, p
         #random walk: S swaps without evaluating
         for n in range(S):
             random_swap(matrix, row_count, column_count, fixed_numbers, possible_blocks)
-
+        
+        #count how many times a random walk is performed
+        random_walks += 1
         current_score = evaluate(matrix)
 
     return best_matrix, best_score

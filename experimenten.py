@@ -5,7 +5,7 @@ import time
 import csv
 from statistics import mean, median
 from multiprocessing import Pool
-import matplotlib as plt
+import matplotlib.pyplot as plt
 import conceptversie as ils #dit is ons eigen programma
 
 #de S waardes waarnaar we willen kijken
@@ -18,7 +18,7 @@ max_iter = 2000
 runs = 10
 
 #Dit is de functie waarmee we 1 sudoku laten oplossen op basis van het andere bestand
-def een_run (naam, S, patience, seed):
+def een_run (naam, matrix, S, patience, seed):
     #wel zorgen dat elke run een traceerbare seed heeft
     random.seed(seed)
 
@@ -40,7 +40,7 @@ def percentage(waardes):
 
 #de functie die wordt gebruikt om een plot te maken van de data, geeft een png terug om vervolgens te gebruiken in het verslag
 def plot(rijen, x_as, lijn, y_as, statistiek, y_tekst, png_naam):
-    plt.figure(5,8)
+    plt.figure(figsize=(8,5))
 
     #zorgt dat alle dubbele dingen worden verwijderd en alles op volgorde komt
     x_waardes = sorted(set(rij[x_as] for rij in rijen))
@@ -70,7 +70,7 @@ def plot(rijen, x_as, lijn, y_as, statistiek, y_tekst, png_naam):
     plt.xticks(x_waardes)
     #de namen van de assen
     plt.xlabel(x_as)
-    plt.ylabel(y_as)
+    plt.ylabel(y_tekst)
     #legenda
     plt.legend(title = lijn)
     #hulplijn
@@ -118,6 +118,6 @@ if __name__ == "__main__":
     plot(patience_25_rijen, "S", "puzzel", "evaluaties", median, "percentage opgelost", "evaluaties_per_S.png")
 
     #effect van patience (alle runs)
-    plot(rijen, "S", "puzzel", "opgelost", percentage, "percentage opgelost", "percentage_opgelost_per_S_en_patience.png")
-    plot(rijen, "S", "puzzel", "tijd_ms", median, "mediane tijd tot een uitslag (ms)", "tijd_per_S_en_patience.png")
-    plot(rijen, "S", "puzzel", "evaluaties", median, "percentage opgelost", "evaluaties_per_S_en_patience.png")
+    plot(rijen, "S", "patience", "opgelost", percentage, "percentage opgelost", "percentage_opgelost_per_S_en_patience.png")
+    plot(rijen, "S", "patience", "tijd_ms", median, "mediane tijd tot een uitslag (ms)", "tijd_per_S_en_patience.png")
+    plot(rijen, "S", "patience", "evaluaties", median, "percentage opgelost", "evaluaties_per_S_en_patience.png")
